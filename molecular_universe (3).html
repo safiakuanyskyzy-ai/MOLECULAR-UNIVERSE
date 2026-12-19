@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOLECULAR UNIVERSE — Молекулалардың құпия әлемі</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Orbitron for futuristic cosmic headings -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet" />
+  <!-- Three.js & OrbitControls via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    :root {
+      --bg-deep: #030612;
+      --bg-space: #070b1f;
+      --neon-cyan: #00f2fe;
+      --neon-purple: #a855f7;
+      --neon-teal: #2dd4bf;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 82% 22%, rgba(168, 85, 247, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(20, 184, 166, 0.12) 0%, transparent 50%),
+        linear-gradient(180deg, #020511 0%, #05091d 52%, #02030a 100%);
+      color: #f1f5f9;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-orbitron { font-family: 'Orbitron', sans-serif; }
+
+    /* Animated Starfield Background Canvas */
+    #starfield-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    /* Moving Nebulae Overlay */
+    .nebula-layer {
+      position: fixed;
+      inset: -12%;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 45% 38% at 15% 24%, rgba(139, 92, 246, 0.22), transparent 72%),
+        radial-gradient(ellipse 48% 42% at 86% 28%, rgba(34, 211, 238, 0.2), transparent 72%),
+        radial-gradient(ellipse 55% 42% at 52% 84%, rgba(59, 130, 246, 0.16), transparent 74%),
+        radial-gradient(ellipse 35% 30% at 68% 55%, rgba(236, 72, 153, 0.11), transparent 70%);
+      animation: nebulaDrift 26s ease-in-out infinite alternate;
+      filter: blur(34px);
+    }
+
+    @keyframes nebulaDrift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-2.5%, 2.5%) scale(1.08); }
+    }
+
+    /* Glassmorphism Cards */
+    .glass {
+      background: rgba(11, 18, 42, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 242, 254, 0.18);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .glass-hover {
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .glass-hover:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 242, 254, 0.55);
+      box-shadow: 0 12px 36px rgba(0, 242, 254, 0.18), 0 0 18px rgba(168, 85, 247, 0.22);
+    }
+
+    /* Neon Text & Buttons */
+    .neon-text {
+      text-shadow: 0 2px 18px rgba(2, 6, 23, 0.92), 0 0 22px rgba(125, 211, 252, 0.45);
+    }
+    .btn-neon {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.92), rgba(168, 85, 247, 0.92));
+      color: #030612;
+      font-weight: 700;
+      box-shadow: 0 0 22px rgba(0, 242, 254, 0.45), 0 0 36px rgba(168, 85, 247, 0.28);
+      transition: all 0.25s ease;
+    }
+    .btn-neon:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 0 30px rgba(0, 242, 254, 0.75), 0 0 46px rgba(168, 85, 247, 0.5);
+    }
+
+    /* Warp Jump Overlay */
+    #warp-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle, rgba(0, 242, 254, 0.9) 0%, rgba(168, 85, 247, 0.75) 35%, rgba(3, 6, 18, 0.98) 80%);
+      opacity: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s ease;
+    }
+    #warp-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .warp-ring {
+      width: 120px;
+      height: 120px;
+      border-radius: 9999px;
+      border: 4px solid #fff;
+      box-shadow: 0 0 60px #00f2fe, inset 0 0 40px #a855f7;
+      animation: warpExpand 0.95s ease-out forwards;
+    }
+    @keyframes warpExpand {
+      0% { transform: scale(0.3); opacity: 1; }
+      100% { transform: scale(12); opacity: 0; }
+    }
+
+    /* Section visibility transitions */
+    .app-section {
+      display: none;
+      animation: fadeInUp 0.45s ease forwards;
+    }
+    .app-section.active {
+      display: block;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #030612; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(#00f2fe, #a855f7); border-radius: 99px; }
+
+    /* Builder SVG node glow */
+    .builder-atom { cursor: grab; transition: filter 0.2s; }
+    .builder-atom:hover { filter: drop-shadow(0 0 10px rgba(0, 242, 254, 0.85)); }
+    .builder-atom.selected circle { stroke: #00f2fe; stroke-width: 3.5; filter: drop-shadow(0 0 12px #00f2fe); }
+
+    /* Theory Station Node */
+    .station-node {
+      position: relative;
+      transition: all 0.3s ease;
+    }
+    .station-node.completed {
+      border-color: rgba(45, 212, 191, 0.8);
+      box-shadow: 0 0 20px rgba(45, 212, 191, 0.35);
+    }
+
+    /* Toast Notification */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+    }
+
+    /* ===== COMIC / SCI-FI DETECTIVE GAME STYLES ===== */
+    .scanner-frame {
+      position: relative;
+      border: 2px solid rgba(0, 242, 254, 0.5);
+      box-shadow: 0 0 28px rgba(0, 242, 254, 0.18), inset 0 0 32px rgba(0, 242, 254, 0.08);
+    }
+    .scanner-scanline {
+      position: absolute;
+      left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, rgba(0, 242, 254, 0.9), #fff, rgba(0, 242, 254, 0.9), transparent);
+      box-shadow: 0 0 14px rgba(0, 242, 254, 0.9);
+      animation: scanMove 3.2s linear infinite;
+      pointer-events: none;
+      z-index: 5;
+    }
+    @keyframes scanMove {
+      0% { top: 0%; opacity: 0.2; }
+      10% { opacity: 0.95; }
+      90% { opacity: 0.95; }
+      100% { top: 100%; opacity: 0.2; }
+    }
+    .scanner-grid-bg {
+      background-image:
+        linear-gradient(rgba(0, 242, 254, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 242, 254, 0.06) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+    .comic-bubble {
+      position: relative;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid #00f2fe;
+      box-shadow: 4px 4px 0 rgba(168, 85, 247, 0.65);
+    }
+    .comic-badge {
+      transform: rotate(-2deg);
+      box-shadow: 4px 4px 0 #00f2fe;
+      border: 2px solid #fff;
+    }
+    .shake-hit {
+      animation: screenShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+      border-color: rgba(239, 68, 68, 0.9) !important;
+      box-shadow: 0 0 40px rgba(239, 68, 68, 0.6) !important;
+    }
+    @keyframes screenShake {
+      10%, 90% { transform: translate3d(-3px, 0, 0); }
+      20%, 80% { transform: translate3d(5px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-7px, 0, 0); }
+      40%, 60% { transform: translate3d(7px, 0, 0); }
+    }
+    .det-option-btn {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+    .det-option-btn:hover:not(:disabled) {
+      transform: translateX(4px);
+      border-color: #00f2fe;
+      box-shadow: 0 0 16px rgba(0, 242, 254, 0.28);
+    }
+  </style>
+</head>
+<body class="text-slate-100 antialiased">
+
+  <!-- Animated Starfield & Nebulae -->
+  <canvas id="starfield-canvas"></canvas>
+  <div class="nebula-layer"></div>
+
+  <!-- Warp Jump Animation Overlay -->
+  <div id="warp-overlay">
+    <div class="warp-ring"></div>
+    <p class="absolute font-orbitron text-xl md:text-3xl text-white tracking-widest neon-text">ҒАРЫШТЫҚ СЕКІРІС...</p>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- Fixed Top Navbar -->
+  <header class="fixed top-0 left-0 right-0 z-50 glass border-b border-cyan-500/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Logo -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-cyan-400 to-purple-500 flex items-center justify-center shadow-lg shadow-cyan-500/30 group-hover:scale-105 transition">
+          <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="3" fill="currentColor"/>
+            <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(30 12 12)"/>
+            <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-30 12 12)"/>
+          </svg>
+        </div>
+        <span class="font-orbitron font-bold tracking-wider text-sm sm:text-base bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-teal-200 to-purple-400">
+          MOLECULAR UNIVERSE
+        </span>
+      </button>
+
+      <!-- Desktop Menu -->
+      <nav class="hidden lg:flex items-center gap-1">
+        <button data-nav="home" onclick="navigateTo('home')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-cyan-300 bg-cyan-500/10 transition hover:text-cyan-200">Басты бет</button>
+        <button data-nav="gallery" onclick="navigateTo('gallery')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-cyan-200 hover:bg-white/5 transition">3D модельдер</button>
+        <button data-nav="theory" onclick="navigateTo('theory')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-cyan-200 hover:bg-white/5 transition">Теория</button>
+        <button data-nav="lab" onclick="navigateTo('lab')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-cyan-200 hover:bg-white/5 transition">Виртуалды зертхана</button>
+
+        <!-- Dropdown for Games -->
+        <div class="relative group">
+          <button data-nav="games" onclick="navigateTo('games')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-cyan-200 hover:bg-white/5 transition flex items-center gap-1">
+            Ойындар
+            <svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="absolute right-0 mt-1 w-56 rounded-xl glass p-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 border border-cyan-400/25">
+            <button onclick="openGameTab('builder')" class="w-full text-left px-3 py-2.5 rounded-lg text-sm hover:bg-cyan-500/15 transition flex items-center gap-2">
+              <span class="text-cyan-400">⚛️</span>
+              <div>
+                <div class="font-medium text-white">Molecule Builder</div>
+                <div class="text-xs text-slate-400">Молекуланы өзің құрастыр</div>
+              </div>
+            </button>
+            <button onclick="openGameTab('detective')" class="w-full text-left px-3 py-2.5 rounded-lg text-sm hover:bg-purple-500/15 transition flex items-center gap-2">
+              <span class="text-purple-400">🔍</span>
+              <div>
+                <div class="font-medium text-white">Molecule Detective</div>
+                <div class="text-xs text-slate-400">Молекулалық детектив</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Right Controls: Profile Badge + Mobile Burger -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="openProfileModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-full glass border border-purple-400/40 hover:border-cyan-400 transition">
+          <span class="text-cyan-300 text-sm">💎</span>
+          <span id="nav-crystals" class="text-sm font-bold text-white">0</span>
+          <span class="hidden sm:inline text-xs text-purple-300 border-l border-white/15 pl-2" id="nav-rank">Жаңадан бастаушы</span>
+        </button>
+
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg glass border border-white/10 text-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden glass border-t border-cyan-500/20 px-4 py-3 space-y-1">
+      <button onclick="navigateTo('home'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/10">Басты бет</button>
+      <button onclick="navigateTo('gallery'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/10">3D модельдер</button>
+      <button onclick="navigateTo('theory'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/10">Теория (Білім галактикасы)</button>
+      <button onclick="navigateTo('lab'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-white/10">Виртуалды зертхана</button>
+      <button onclick="openGameTab('builder'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-cyan-500/15 text-cyan-200">⚛️ Molecule Builder</button>
+      <button onclick="openGameTab('detective'); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-purple-500/15 text-purple-200">🔍 Molecule Detective</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="pt-16">
+
+    <!-- ==================== 1. БАСТЫ БЕТ (HOME) ==================== -->
+    <section id="section-home" class="app-section active">
+      <!-- Hero Area -->
+      <div class="relative min-h-[calc(100vh-4rem)] flex items-center overflow-hidden">
+        <!-- 3D Hero Molecule Canvas -->
+        <div id="hero-3d-container" class="absolute inset-0 z-0 opacity-85"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#030612] via-transparent to-[#030612]/40 pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full text-center flex flex-col items-center">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border border-cyan-400/30 text-xs sm:text-sm text-cyan-300 mb-6">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+            Интерактивті 3D білім беру платформасы
+          </div>
+          <h1 class="font-orbitron font-black text-4xl sm:text-6xl lg:text-7xl tracking-wider text-white neon-text mb-4">
+            <span class="text-sky-200">MOLECULAR</span>
+            <span class="text-amber-200">UNIVERSE</span>
+          </h1>
+
+          <h2 class="text-xl sm:text-2xl md:text-3xl font-semibold text-amber-200 neon-text mb-4">
+            «Молекулалардың құпия әлеміне саяхат»
+          </h2>
+
+          <p class="max-w-2xl text-slate-100 text-base sm:text-lg leading-relaxed mb-8 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+            Атомдар мен молекулалардың көзге көрінбейтін әлемін үш өлшемді модельдеу арқылы зертте!
+          </p>
+
+          <button onclick="startJourney()" class="btn-neon px-8 py-4 rounded-2xl text-base sm:text-lg font-orbitron tracking-wider flex items-center gap-3 cursor-pointer">
+            <span>🚀 Саяхатты бастау</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Universe Map (Quick Navigation Planets) -->
+      <div id="universe-map" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="text-center mb-12">
+          <h3 class="font-orbitron text-2xl sm:text-3xl font-bold text-white mb-3">Ғалам картасы</h3>
+          <p class="text-slate-400 max-w-xl mx-auto">Саяхатты жалғастыру үшін планеталарды таңдап, молекулалық әлемнің бөлімдеріне өтіңіз.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Planet 1 -->
+          <div onclick="navigateTo('gallery')" class="glass glass-hover rounded-2xl p-6 cursor-pointer relative overflow-hidden group">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 shadow-lg shadow-cyan-500/40 mb-4 flex items-center justify-center text-2xl">🪐</div>
+            <h4 class="text-xl font-bold text-cyan-300 mb-2">3D модельдер</h4>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">H2O, CO2, CH4, NH3, O2, N2, BF3, C2H4, C2H6 молекулаларының нақты 3D құрылысын зерттеу.</p>
+            <span class="text-xs font-semibold text-cyan-400 group-hover:underline">Планетаға өту →</span>
+          </div>
+
+          <!-- Planet 2 -->
+          <div onclick="navigateTo('theory')" class="glass glass-hover rounded-2xl p-6 cursor-pointer relative overflow-hidden group">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-purple-400 to-indigo-600 shadow-lg shadow-purple-500/40 mb-4 flex items-center justify-center text-2xl">🌌</div>
+            <h4 class="text-xl font-bold text-purple-300 mb-2">Білім галактикасы</h4>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">7 ғарыштық станция: VSEPR теориясы, химиялық байланыс, геометрия және байланыс бұрыштары.</p>
+            <span class="text-xs font-semibold text-purple-400 group-hover:underline">Станцияларды ашу →</span>
+          </div>
+
+          <!-- Planet 3 -->
+          <div onclick="navigateTo('lab')" class="glass glass-hover rounded-2xl p-6 cursor-pointer relative overflow-hidden group">
+            <span class="w-12 h-12 rounded-full bg-gradient-to-br from-teal-400 to-emerald-600 shadow-lg shadow-teal-500/40 mb-4 flex items-center justify-center text-2xl">🧪</span>
+            <h4 class="text-xl font-bold text-teal-300 mb-2">Виртуалды зертхана</h4>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">MolDraw және ChemModel виртуалды зертханаларында молекулаларды сызып, 3D құрылысын зертте.</p>
+            <span class="text-xs font-semibold text-teal-400 group-hover:underline">Зертханаға кіру →</span>
+          </div>
+
+          <!-- Planet 4 -->
+          <div onclick="openGameTab('builder')" class="glass glass-hover rounded-2xl p-6 cursor-pointer relative overflow-hidden group">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-sky-400 to-cyan-600 shadow-lg shadow-sky-500/40 mb-4 flex items-center justify-center text-2xl">⚛️</div>
+            <h4 class="text-xl font-bold text-sky-300 mb-2">Molecule Builder</h4>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">Атомдардан молекулаларды өзің құрастырып, валенттілік пен байланыс түрлерін тексер.</p>
+            <span class="text-xs font-semibold text-sky-400 group-hover:underline">Ойынды бастау →</span>
+          </div>
+
+          <!-- Planet 5 -->
+          <div onclick="openGameTab('detective')" class="glass glass-hover rounded-2xl p-6 cursor-pointer relative overflow-hidden group">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-fuchsia-400 to-purple-700 shadow-lg shadow-fuchsia-500/40 mb-4 flex items-center justify-center text-2xl">🔍</div>
+            <h4 class="text-xl font-bold text-fuchsia-300 mb-2">Molecule Detective</h4>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">Жұмбақ молекулалардың атауы мен геометриясын 3D модель арқылы анықтайтын квест.</p>
+            <span class="text-xs font-semibold text-fuchsia-400 group-hover:underline">Миссияны бастау →</span>
+          </div>
+
+          <!-- Planet 6 -->
+          <div onclick="openProfileModal()" class="glass glass-hover rounded-2xl p-6 cursor-pointer relative overflow-hidden group">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-amber-300 to-orange-500 shadow-lg shadow-amber-500/40 mb-4 flex items-center justify-center text-2xl">🏆</div>
+            <h4 class="text-xl font-bold text-amber-300 mb-2">Жеке кабинет</h4>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">Жиналған ғарыш кристалдары, ашылған планеталар, жетістіктер мен дәрежеңді бақыла.</p>
+            <span class="text-xs font-semibold text-amber-300 group-hover:underline">Профильді ашу →</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 3D МОДЕЛЬДЕР (GALLERY) ==================== -->
+    <section id="section-gallery" class="app-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <h2 class="font-orbitron text-3xl sm:text-4xl font-bold text-white neon-text mb-2">3D МОДЕЛЬДЕР ГАЛЕРЕЯСЫ</h2>
+          <p class="text-slate-300">Тышқанмен немесе саусақпен айналдырыңыз, масштабтаңыз және кеңістіктік құрылысын зерттеңіз.</p>
+        </div>
+
+        <!-- Representation Toggle -->
+        <div class="inline-flex p-1 rounded-xl glass border border-cyan-500/30 self-start">
+          <button id="btn-style-bs" onclick="setRenderStyle('ball-and-stick')" class="px-4 py-2 rounded-lg text-sm font-medium bg-cyan-500 text-slate-950 transition">Шар-өзекті</button>
+          <button id="btn-style-sf" onclick="setRenderStyle('space-filling')" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white transition">Кеңістікті толтыратын</button>
+        </div>
+      </div>
+
+      <!-- Molecule Selector Tabs -->
+      <div id="gallery-selector" class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2.5 mb-6">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Viewer & Info Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 3D Viewer Canvas -->
+        <div class="lg:col-span-2 glass rounded-3xl overflow-hidden relative min-h-[420px] sm:min-h-[500px] border border-cyan-400/30">
+          <div id="gallery-3d-container" class="w-full h-full min-h-[420px] sm:min-h-[500px]"></div>
+          <div class="absolute top-4 left-4 glass px-3 py-1.5 rounded-full text-xs text-cyan-200 flex items-center gap-2 pointer-events-none">
+            <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+            Интерактивті Three.js 3D модель
+          </div>
+          <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+            <div class="glass px-3 py-1.5 rounded-lg text-xs text-slate-300">🖱️ Айналдыру: Сол батырма • 🔍 Масштаб: Дөңгелекше</div>
+            <button onclick="resetGalleryCamera()" class="pointer-events-auto glass px-3 py-1.5 rounded-lg text-xs text-cyan-300 hover:bg-cyan-500/20 transition">Камераны қалпына келтіру</button>
+          </div>
+        </div>
+
+        <!-- Molecule Scientific Info Panel -->
+        <div class="glass rounded-3xl p-6 flex flex-col justify-between border border-purple-400/25">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span id="mol-formula" class="font-orbitron text-4xl font-black text-cyan-300">H₂O</span>
+              <span id="mol-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-200 border border-purple-400/30">Бұрыштық</span>
+            </div>
+            <h3 id="mol-name" class="text-2xl font-bold text-white mb-4">Су</h3>
+
+            <div class="space-y-3 mb-6">
+              <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                <div class="text-xs text-slate-400 mb-0.5">Геометриялық пішіні</div>
+                <div id="mol-geometry" class="font-semibold text-teal-300">Бұрыштық</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                <div class="text-xs text-slate-400 mb-0.5">Валенттік бұрышы</div>
+                <div id="mol-angle" class="font-semibold text-cyan-300">104.5°</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                <div class="text-xs text-slate-400 mb-0.5">Байланыс түрі</div>
+                <div id="mol-bonds" class="font-semibold text-purple-300">Дара ковалентті (O–H)</div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-gradient-to-br from-cyan-500/10 to-purple-500/10 border border-cyan-400/20">
+              <div class="text-xs font-semibold text-cyan-300 mb-1.5 uppercase tracking-wider">Ғылыми түсіндірме</div>
+              <p id="mol-desc" class="text-sm text-slate-200 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Color Legend -->
+          <div class="mt-6 pt-4 border-t border-white/10">
+            <div class="text-xs text-slate-400 mb-2">Атомдар түс белгілеулері (CPK):</div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-white inline-block"></i> H</span>
+              <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></i> C</span>
+              <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></i> N</span>
+              <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></i> O</span>
+              <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-green-400 inline-block"></i> F</span>
+              <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-pink-400 inline-block"></i> B</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ТЕОРИЯ (БІЛІМ ГАЛАКТИКАСЫ) ==================== -->
+    <section id="section-theory" class="app-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="text-center mb-10">
+        <h2 class="font-orbitron text-3xl sm:text-4xl font-bold text-white neon-text mb-2">БІЛІМ ГАЛАКТИКАСЫ</h2>
+        <p class="text-slate-300 max-w-2xl mx-auto">Ғарыштық станциялар бойымен саяхаттап, теориялық біліміңді 3D модельдермен және тесттермен бекіт.</p>
+      </div>
+
+      <!-- Stations Path -->
+      <div id="theory-stations-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Selected Station Detail Card -->
+      <div id="theory-detail-card" class="glass rounded-3xl p-6 sm:p-8 border border-cyan-400/30">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+          <div class="lg:col-span-2">
+            <div class="flex flex-wrap items-center gap-3 mb-3">
+              <span id="th-number" class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-orbitron font-bold border border-cyan-400/30">СТАНЦИЯ 1</span>
+              <span id="th-status" class="text-xs px-3 py-1 rounded-full bg-white/10 text-slate-300">Өтілмеген</span>
+            </div>
+            <h3 id="th-title" class="text-2xl sm:text-3xl font-bold text-white mb-4"></h3>
+            <p id="th-content" class="text-slate-200 leading-relaxed mb-5 text-sm sm:text-base"></p>
+
+            <div class="p-4 rounded-2xl bg-teal-500/10 border border-teal-400/25 mb-6">
+              <div class="text-xs font-bold text-teal-300 uppercase tracking-wider mb-1">Практикалық мысал</div>
+              <p id="th-example" class="text-sm text-slate-200"></p>
+            </div>
+
+            <!-- Knowledge Check Quiz -->
+            <div class="p-5 rounded-2xl bg-purple-500/10 border border-purple-400/30">
+              <h4 class="font-bold text-purple-300 mb-2 flex items-center gap-2">🧠 Білімді тексеру</h4>
+              <p id="th-quiz-q" class="text-sm sm:text-base text-white mb-3"></p>
+              <div id="th-quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+              <div id="th-quiz-feedback" class="mt-3 text-sm hidden"></div>
+            </div>
+          </div>
+
+          <!-- Mini 3D Illustration -->
+          <div class="glass rounded-2xl overflow-hidden border border-white/15">
+            <div class="px-4 py-2.5 border-b border-white/10 text-xs text-cyan-300 font-semibold flex items-center justify-between">
+              <span>Интерактивті 3D иллюстрация</span>
+              <span id="th-mol-label" class="font-orbitron">H2O</span>
+            </div>
+            <div id="theory-3d-container" class="w-full h-64 sm:h-72"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. ВИРТУАЛДЫ ЗЕРТХАНА ==================== -->
+    <section id="section-lab" class="app-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="text-center mb-10">
+        <h2 class="font-orbitron text-3xl sm:text-4xl font-bold text-white neon-text mb-2">ВИРТУАЛДЫ ЗЕРТХАНА</h2>
+        <p class="text-slate-300 max-w-2xl mx-auto">MolDraw және ChemModel онлайн платформалары арқылы молекулаларды құрастырып, 3D құрылымын зерттеңіз.</p>
+      </div>
+
+      <div class="space-y-8">
+        
+
+        <!-- Tool 2: ChemModel (Full-width side-by-side 2D/3D workspace) -->
+        <div class="glass rounded-3xl p-4 sm:p-6 border border-purple-400/30">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+            <div>
+              <span class="text-xs font-orbitron text-purple-400 tracking-wider">ОНЛАЙН ЗЕРТХАНА • CHEMMODEL</span>
+              <h3 class="text-2xl sm:text-3xl font-bold text-white">ChemModel — 2D редактор және 3D визуализатор</h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button onclick="copyLabUrl('https://www.chemmodel.com/es/lab', 'ChemModel')" class="px-4 py-2.5 rounded-xl glass border border-purple-400/35 hover:bg-purple-500/15 text-purple-200 text-xs sm:text-sm font-semibold transition">
+                📋 Сілтемені көшіру
+              </button>
+              <a href="https://www.chemmodel.com/es/lab" target="_blank" rel="noopener noreferrer" class="btn-neon px-5 py-2.5 rounded-xl text-sm inline-flex items-center gap-2">
+                Толық экранда ашу ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden border border-purple-500/35 bg-slate-950/90 relative">
+            <iframe src="https://www.chemmodel.com/es/lab" title="ChemModel Virtual Lab" class="w-full min-w-[960px] xl:min-w-0 h-[620px] sm:h-[720px] border-0 block" loading="lazy" referrerpolicy="no-referrer"></iframe>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+            <div class="p-4 rounded-2xl bg-white/5 border border-white/10 text-xs sm:text-sm text-slate-200">
+              <strong class="text-purple-300 block mb-1">1. 2D редактор (сол жақта)</strong>
+              Атомдарды (C, N, O, S, F, Cl, Br, I, P) таңдап, құрылымдық формула немесе SMILES арқылы молекула сызыңыз.
+            </div>
+            <div class="p-4 rounded-2xl bg-white/5 border border-white/10 text-xs sm:text-sm text-slate-200">
+              <strong class="text-cyan-300 block mb-1">2. 3D модельге түрлендіру</strong>
+              Ортадағы жасыл көрсеткі батырманы басып, сызылған молекуланы кеңістіктік 3D күйге ауыстырыңыз.
+            </div>
+            <div class="p-4 rounded-2xl bg-white/5 border border-white/10 text-xs sm:text-sm text-slate-200">
+              <strong class="text-teal-300 block mb-1">3. 3D визуализатор (оң жақта)</strong>
+              Молекуланы еркін айналдырып, атомдардың орналасуы мен байланыс геометриясын зерттеңіз.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. ОЙЫНДАР (GAMES) ==================== -->
+    <section id="section-games" class="app-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="font-orbitron text-3xl sm:text-4xl font-bold text-white neon-text mb-2">ҒАРЫШТЫҚ ОЙЫНДАР</h2>
+          <p class="text-slate-300">Молекулаларды өзің құрастыр немесе детектив миссияларын орындап, кристалдар жина!</p>
+        </div>
+
+        <!-- Game Switcher Tabs -->
+        <div class="inline-flex p-1 rounded-xl glass border border-cyan-500/30 self-start gap-1">
+          <button id="game-tab-builder" onclick="openGameTab('builder')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-cyan-500 text-slate-950 transition">⚛️ Molecule Builder</button>
+          <button id="game-tab-detective" onclick="openGameTab('detective')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white transition">🔍 Molecule Detective</button>
+        </div>
+      </div>
+
+      <!-- ===== GAME A: MOLECULE BUILDER ===== -->
+      <div id="game-panel-builder" class="space-y-5">
+        <div class="glass rounded-3xl p-4 sm:p-6 border border-cyan-400/30">
+          <!-- Levels Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-white/10">
+            <div id="builder-levels-bar" class="flex flex-wrap gap-2"></div>
+            <div id="builder-target-info" class="text-xs sm:text-sm text-cyan-300 font-medium"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left Controls: Atom Palette & Tools -->
+            <div class="lg:col-span-3 space-y-4">
+              <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+                <div class="text-xs font-orbitron text-cyan-300 mb-3 uppercase">Атомдар панелі</div>
+                <div class="grid grid-cols-3 lg:grid-cols-2 gap-2">
+                  <button onclick="builderAddAtom('H')" class="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-900 font-bold text-sm hover:scale-105 transition">H <span class="text-[10px] font-normal">(1)</span></button>
+                  <button onclick="builderAddAtom('O')" class="py-2.5 px-3 rounded-xl bg-red-500 text-white font-bold text-sm hover:scale-105 transition">O <span class="text-[10px] font-normal">(2)</span></button>
+                  <button onclick="builderAddAtom('C')" class="py-2.5 px-3 rounded-xl bg-slate-600 text-white font-bold text-sm hover:scale-105 transition">C <span class="text-[10px] font-normal">(4)</span></button>
+                  <button onclick="builderAddAtom('N')" class="py-2.5 px-3 rounded-xl bg-blue-500 text-white font-bold text-sm hover:scale-105 transition">N <span class="text-[10px] font-normal">(3)</span></button>
+                  <button onclick="builderAddAtom('S')" class="py-2.5 px-3 rounded-xl bg-yellow-500 text-slate-900 font-bold text-sm hover:scale-105 transition">S <span class="text-[10px] font-normal">(2)</span></button>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                <div class="text-xs font-orbitron text-purple-300 mb-2 uppercase">Құралдар</div>
+                <button id="btn-mode-bond" onclick="builderToggleBondMode()" class="w-full py-2 px-3 rounded-xl text-xs font-semibold border border-cyan-400/40 bg-cyan-500/15 text-cyan-200 hover:bg-cyan-500/25 transition">🔗 Байланыс режимі: ӨШІРУЛІ</button>
+                <button onclick="builderUndo()" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-slate-200 transition">↩️ Артқа қайтару</button>
+                <button onclick="builderDeleteSelected()" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/30 transition">🗑️ Таңдалғанды өшіру</button>
+                <button onclick="builderClear()" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-200 border border-red-400/30 transition">🧹 Тазалау</button>
+              </div>
+            </div>
+
+            <!-- Right Workspace: Interactive SVG Canvas -->
+            <div class="lg:col-span-9 space-y-3">
+              <div class="rounded-2xl bg-slate-950/80 border border-cyan-500/30 overflow-hidden relative">
+                <svg id="builder-svg" viewBox="0 0 700 380" class="w-full h-[340px] sm:h-[380px] touch-none select-none" onclick="bSelectedAtomId=null; renderBuilderSVG();">
+                  <g id="builder-bonds-layer"></g>
+                  <g id="builder-atoms-layer"></g>
+                </svg>
+                <div class="absolute top-3 left-3 text-[11px] text-slate-400 bg-slate-900/75 px-2.5 py-1 rounded-lg pointer-events-none">
+                  Атомдарды сүйреп орналастырыңыз • Байланыс жасау үшін «Байланыс режимін» қосыңыз
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div id="builder-feedback" class="text-sm font-medium"></div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="openBuilder3DPreview()" class="px-4 py-2.5 rounded-xl glass border border-purple-400/40 text-purple-200 text-sm font-semibold hover:bg-purple-500/20 transition">🧊 3D көру</button>
+                  <button onclick="checkBuilder()" class="btn-neon px-6 py-2.5 rounded-xl text-sm font-orbitron">✅ Тексеру</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== GAME B: MOLECULE DETECTIVE (COMIC / SCI-FI VIDEO GAME) ===== -->
+      <div id="game-panel-detective" class="hidden space-y-5">
+        <div id="det-game-shell" class="glass rounded-3xl p-4 sm:p-6 border border-cyan-400/35 relative overflow-hidden">
+          <!-- Top Game HUD Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-cyan-500/20">
+            <!-- Case & Alert -->
+            <div class="flex items-center gap-3">
+              <span class="comic-badge bg-fuchsia-600 text-white font-orbitron text-xs font-black px-3 py-1.5 rounded-lg tracking-wider" id="det-case-badge">CASE #01</span>
+              <div>
+                <div class="text-[11px] font-orbitron text-cyan-400 tracking-widest uppercase" id="det-alert-text">ДАБЫЛ! Белгісіз молекула анықталды!</div>
+                <h3 class="text-lg sm:text-xl font-bold text-white" id="det-mission-title">Миссия 1 / 5</h3>
+              </div>
+            </div>
+
+            <!-- Video Game Stats: Shields, Combo, Score -->
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+              <div class="glass px-3 py-1.5 rounded-xl border border-red-400/30 flex items-center gap-1.5" title="Қалқан / Энергия">
+                <span class="text-[11px] text-slate-300 font-semibold">Қалқан:</span>
+                <span id="det-shields" class="text-base tracking-widest">🛡️🛡️🛡️</span>
+              </div>
+              <div class="glass px-3 py-1.5 rounded-xl border border-amber-400/30 flex items-center gap-1.5">
+                <span class="text-[11px] text-amber-300 font-semibold">Комбо:</span>
+                <span id="det-combo" class="font-orbitron font-bold text-amber-300 text-sm">x1</span>
+              </div>
+              <div class="glass px-3 py-1.5 rounded-xl border border-cyan-400/30 flex items-center gap-1.5">
+                <span class="text-[11px] text-cyan-300 font-semibold">Ұпай:</span>
+                <span id="det-score" class="font-orbitron font-bold text-white text-sm">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mission Progress & Scan Charge Bar -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5 items-center">
+            <div class="flex items-center gap-2" id="det-progress-dots"></div>
+            <div class="flex items-center gap-3">
+              <span class="text-[11px] font-orbitron text-teal-300 whitespace-nowrap">⚡ СКАН ҚУАТЫ:</span>
+              <div class="flex-1 h-2.5 rounded-full bg-slate-900 border border-teal-400/30 overflow-hidden">
+                <div id="det-energy-bar" class="h-full bg-gradient-to-r from-teal-400 via-cyan-400 to-purple-500 transition-all duration-300" style="width: 100%"></div>
+              </div>
+              <span id="det-energy-val" class="text-xs font-mono text-teal-300 w-9 text-right">100%</span>
+            </div>
+          </div>
+
+          <!-- Active Mission View -->
+          <div id="det-active-view" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Left: Holographic 3D Scanner Viewport + Interactive Tools -->
+            <div class="lg:col-span-6 space-y-3">
+              <div class="scanner-frame scanner-grid-bg rounded-2xl overflow-hidden bg-slate-950/90 relative min-h-[330px]">
+                <div class="scanner-scanline"></div>
+                <!-- Corner Reticles -->
+                <div class="absolute top-2.5 left-2.5 w-6 h-6 border-t-2 border-l-2 border-cyan-400 pointer-events-none z-10"></div>
+                <div class="absolute top-2.5 right-2.5 w-6 h-6 border-t-2 border-r-2 border-cyan-400 pointer-events-none z-10"></div>
+                <div class="absolute bottom-2.5 left-2.5 w-6 h-6 border-b-2 border-l-2 border-cyan-400 pointer-events-none z-10"></div>
+                <div class="absolute bottom-2.5 right-2.5 w-6 h-6 border-b-2 border-r-2 border-cyan-400 pointer-events-none z-10"></div>
+
+                <div class="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-fuchsia-600/85 border border-fuchsia-300/50 text-white text-[11px] font-orbitron font-bold tracking-wider z-10 pointer-events-none">
+                  ❓ ОБЪЕКТ: БЕЛГІСІЗ
+                </div>
+
+                <div id="detective-3d-container" class="w-full h-[330px] sm:h-[360px]"></div>
+
+                <!-- Live Scanner Clue Overlay -->
+                <div id="det-scanner-readout" class="hidden absolute bottom-3 left-3 right-3 glass rounded-xl px-3.5 py-2 border border-teal-400/60 text-xs text-teal-200 font-mono z-10"></div>
+              </div>
+
+              <!-- Interactive Detective Scanner Tools -->
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="useDetectiveTool('atoms')" id="tool-btn-atoms" class="glass rounded-xl p-2.5 border border-cyan-400/35 hover:bg-cyan-500/20 text-left transition group">
+                  <div class="text-xs font-bold text-cyan-300 flex items-center justify-between"><span>🔬 Спектр</span><span class="text-[10px] text-amber-300">-20⚡</span></div>
+                  <div class="text-[10px] text-slate-300 mt-0.5">Атом санын көру</div>
+                </button>
+                <button onclick="useDetectiveTool('angle')" id="tool-btn-angle" class="glass rounded-xl p-2.5 border border-purple-400/35 hover:bg-purple-500/20 text-left transition group">
+                  <div class="text-xs font-bold text-purple-300 flex items-center justify-between"><span>📐 Бұрыш</span><span class="text-[10px] text-amber-300">-20⚡</span></div>
+                  <div class="text-[10px] text-slate-300 mt-0.5">Бұрышты өлшеу</div>
+                </button>
+                <button onclick="useDetectiveTool('bond')" id="tool-btn-bond" class="glass rounded-xl p-2.5 border border-teal-400/35 hover:bg-teal-500/20 text-left transition group">
+                  <div class="text-xs font-bold text-teal-300 flex items-center justify-between"><span>⚛️ Байланыс</span><span class="text-[10px] text-amber-300">-20⚡</span></div>
+                  <div class="text-[10px] text-slate-300 mt-0.5">Анализаторды қосу</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Comic Dialogue Panel & Action Choices -->
+            <div class="lg:col-span-6 space-y-4">
+              <!-- AI Captain Comic Briefing Bubble -->
+              <div class="flex items-start gap-3">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br from-cyan-400 to-purple-600 border-2 border-white flex items-center justify-center text-2xl shadow-lg shadow-cyan-500/30">
+                  🤖
+                </div>
+                <div class="comic-bubble rounded-2xl rounded-tl-none p-3.5 flex-1">
+                  <div class="text-[10px] font-orbitron font-bold text-cyan-300 mb-1 tracking-wider">КАПИТАН-ЖИ «АЛЬФА» • БАЙЛАНЫС</div>
+                  <p id="det-dialogue" class="text-xs sm:text-sm text-slate-100 leading-relaxed min-h-[40px]"></p>
+                </div>
+              </div>
+
+              <!-- Mission Question -->
+              <div class="p-4 rounded-2xl bg-purple-500/15 border border-purple-400/35">
+                <div class="text-[11px] font-orbitron font-bold text-purple-300 uppercase mb-1 tracking-wider">🎯 Тапсырма</div>
+                <p id="det-question" class="text-base sm:text-lg font-bold text-white"></p>
+              </div>
+
+              <!-- Answer Choices -->
+              <div id="det-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+              <!-- Instant Feedback Banner -->
+              <div id="det-feedback" class="hidden p-4 rounded-2xl text-sm"></div>
+
+              <div class="flex items-center justify-between pt-1">
+                <button onclick="restartDetectiveGame()" class="text-xs text-slate-400 hover:text-cyan-300 underline transition">Миссияны басынан бастау</button>
+                <button id="det-next-btn" onclick="detectiveNext()" class="hidden btn-neon px-6 py-2.5 rounded-xl text-sm font-orbitron">Келесі миссия →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Victory / Game Over Screen -->
+          <div id="det-result-view" class="hidden py-10 px-4 text-center space-y-5">
+            <div class="inline-block comic-badge bg-gradient-to-r from-cyan-400 to-purple-500 text-slate-950 font-orbitron font-black text-xl sm:text-3xl px-6 py-2.5 rounded-2xl" id="det-result-badge">
+              МИССИЯ ОРЫНДАЛДЫ!
+            </div>
+            <p id="det-result-subtitle" class="text-slate-200 max-w-xl mx-auto text-sm sm:text-base"></p>
+            <div class="flex flex-wrap justify-center gap-4">
+              <div class="glass px-5 py-3 rounded-2xl border border-cyan-400/40">
+                <div class="text-2xl font-orbitron font-bold text-cyan-300" id="det-final-score">0</div>
+                <div class="text-xs text-slate-400">Жалпы ұпай</div>
+              </div>
+              <div class="glass px-5 py-3 rounded-2xl border border-amber-400/40">
+                <div class="text-2xl font-orbitron font-bold text-amber-300" id="det-final-crystals">+0 💎</div>
+                <div class="text-xs text-slate-400">Алынған кристалдар</div>
+              </div>
+              <div class="glass px-5 py-3 rounded-2xl border border-purple-400/40">
+                <div class="text-lg font-bold text-purple-300" id="det-final-rank">Зерттеуші</div>
+                <div class="text-xs text-slate-400">Ағымдағы дәреже</div>
+              </div>
+            </div>
+            <div class="pt-3">
+              <button onclick="restartDetectiveGame()" class="btn-neon px-8 py-3 rounded-2xl text-sm font-orbitron">🔄 Қайта ойнау</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 6. ЖЕКЕ КАБИНЕТ (MODAL) ==================== -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass rounded-3xl max-w-2xl w-full p-6 sm:p-8 border border-cyan-400/40 relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeProfileModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">✕</button>
+
+      <div class="flex items-center gap-4 mb-6">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 to-purple-500 flex items-center justify-center text-3xl shadow-lg shadow-cyan-500/30">👨‍🚀</div>
+        <div>
+          <h3 class="font-orbitron text-xl sm:text-2xl font-bold text-white">ЖЕКЕ КАБИНЕТ</h3>
+          <p class="text-sm text-cyan-300 font-semibold" id="prof-rank">Жаңадан бастаушы</p>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 text-center">
+          <div class="text-2xl font-bold text-cyan-300" id="prof-crystals">0</div>
+          <div class="text-xs text-slate-400">Кристалдар 💎</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 text-center">
+          <div class="text-2xl font-bold text-teal-300" id="prof-theory">0/7</div>
+          <div class="text-xs text-slate-400">Теория станция</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 text-center">
+          <div class="text-2xl font-bold text-purple-300" id="prof-builder">0/5</div>
+          <div class="text-xs text-slate-400">Builder деңгей</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 text-center">
+          <div class="text-2xl font-bold text-fuchsia-300" id="prof-detective">0/5</div>
+          <div class="text-xs text-slate-400">Детектив миссия</div>
+        </div>
+      </div>
+
+      <!-- Achievements -->
+      <h4 class="font-bold text-white mb-3">Жетістіктер</h4>
+      <div id="prof-achievements" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6"></div>
+
+      <!-- Rank Progress Bar -->
+      <div class="p-4 rounded-2xl bg-white/5 border border-white/10 mb-6">
+        <div class="flex justify-between text-xs mb-1.5">
+          <span class="text-slate-300">Келесі дәрежеге дейін</span>
+          <span id="prof-next-rank-text" class="text-cyan-300 font-semibold"></span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+          <div id="prof-rank-bar" class="h-full bg-gradient-to-r from-cyan-400 to-purple-500 transition-all duration-500" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="requestResetProgress()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-red-500/15 text-red-300 hover:bg-red-500/25 border border-red-400/30 transition">Прогресті нөлдеу</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3D PREVIEW MODAL (FOR BUILDER) ==================== -->
+  <div id="preview-3d-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass rounded-3xl max-w-2xl w-full p-5 border border-cyan-400/40 relative">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-orbitron font-bold text-cyan-300">3D алдын ала көру</h3>
+        <button onclick="closeBuilder3DPreview()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white">✕</button>
+      </div>
+      <div id="builder-preview-3d-container" class="w-full h-80 rounded-2xl overflow-hidden bg-slate-950/80 border border-white/10"></div>
+      <p class="text-xs text-slate-400 mt-2 text-center">Сіз құрастырған атомдар мен байланыстардың интерактивті 3D бейнесі.</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-16 border-t border-cyan-500/15 glass py-6 text-center text-xs text-slate-400 px-4">
+    <p class="font-orbitron text-cyan-300/80 mb-1">MOLECULAR UNIVERSE</p>
+    <p>«3D модельдеу технологияларын пайдаланып молекулалық құрылымдарды оқыту әдістемесін жобалау» • 2026</p>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    /* ----------------------------------------------------------
+       1. DATA: MOLECULES, THEORY STATIONS, GAMES
+    ---------------------------------------------------------- */
+    const CPK_COLORS = {
+      H: 0xf1f5f9, C: 0x64748b, N: 0x3b82f6, O: 0xef4444,
+      F: 0x22c55e, B: 0xf472b6, S: 0xeab308
+    };
+    const CPK_HEX = {
+      H: '#f1f5f9', C: '#64748b', N: '#3b82f6', O: '#ef4444',
+      F: '#22c55e', B: '#f472b6', S: '#eab308'
+    };
+    const ATOM_RADII_BS = { H: 0.24, C: 0.40, N: 0.36, O: 0.34, F: 0.32, B: 0.42, S: 0.44 };
+    const ATOM_RADII_SF = { H: 0.72, C: 1.05, N: 0.96, O: 0.92, F: 0.88, B: 1.08, S: 1.12 };
+    const VALENCY = { H: 1, O: 2, C: 4, N: 3, S: 2 };
+
+    const MOLECULES = {
+      H2O: {
+        formula: 'H₂O', name: 'Су', geometry: 'Бұрыштық', angle: '104.5°',
+        bondsText: 'Дара ковалентті (O–H)',
+        desc: 'Оттек атомындағы екі бөлінбеген электрон жұбы байланысқан электрондарды итеріп, молекулаға бұрыштық пішін береді.',
+        atoms: [
+          { el: 'O', pos: [0, 0.2, 0] },
+          { el: 'H', pos: [0.95, -0.45, 0] },
+          { el: 'H', pos: [-0.95, -0.45, 0] }
+        ],
+        bonds: [[0, 1, 1], [0, 2, 1]]
+      },
+      CO2: {
+        formula: 'CO₂', name: 'Көмірқышқыл газы', geometry: 'Сызықтық', angle: '180°',
+        bondsText: 'Қос ковалентті (O=C=O)',
+        desc: 'Көміртек атомында бөлінбеген электрон жұптары жоқ, сондықтан екі қос байланыс бір-бірінен барынша алыс (180°) орналасады.',
+        atoms: [
+          { el: 'C', pos: [0, 0, 0] },
+          { el: 'O', pos: [-1.35, 0, 0] },
+          { el: 'O', pos: [1.35, 0, 0] }
+        ],
+        bonds: [[0, 1, 2], [0, 2, 2]]
+      },
+      CH4: {
+        formula: 'CH₄', name: 'Метан', geometry: 'Тетраэдрлік', angle: '109.5°',
+        bondsText: 'Дара ковалентті (C–H)',
+        desc: 'Төрт сутек атомы көміртек айналасында кеңістікте дұрыс тетраэдрдің төбелерінде симметриялы орналасады.',
+        atoms: [
+          { el: 'C', pos: [0, 0, 0] },
+          { el: 'H', pos: [0.9, 0.9, 0.9] },
+          { el: 'H', pos: [-0.9, -0.9, 0.9] },
+          { el: 'H', pos: [-0.9, 0.9, -0.9] },
+          { el: 'H', pos: [0.9, -0.9, -0.9] }
+        ],
+        bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1], [0, 4, 1]]
+      },
+      NH3: {
+        formula: 'NH₃', name: 'Аммиак', geometry: 'Үшбұрышты пирамида', angle: '107°',
+        bondsText: 'Дара ковалентті (N–H)',
+        desc: 'Азот атомындағы бір бөлінбеген электрон жұбы үш N–H байланысын төмен итеріп, үшбұрышты пирамида пішінін түзеді.',
+        atoms: [
+          { el: 'N', pos: [0, 0.4, 0] },
+          { el: 'H', pos: [0.95, -0.35, 0.55] },
+          { el: 'H', pos: [-0.95, -0.35, 0.55] },
+          { el: 'H', pos: [0, -0.35, -1.05] }
+        ],
+        bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1]]
+      },
+      O2: {
+        formula: 'O₂', name: 'Оттек', geometry: 'Сызықтық', angle: '180°',
+        bondsText: 'Қос ковалентті (O=O)',
+        desc: 'Екі оттек атомы өзара қос ковалентті байланыс арқылы бірігіп, сызықтық екі атомды молекула түзеді.',
+        atoms: [
+          { el: 'O', pos: [-0.75, 0, 0] },
+          { el: 'O', pos: [0.75, 0, 0] }
+        ],
+        bonds: [[0, 1, 2]]
+      },
+      N2: {
+        formula: 'N₂', name: 'Азот', geometry: 'Сызықтық', angle: '180°',
+        bondsText: 'Үштік ковалентті (N≡N)',
+        desc: 'Азот молекуласында өте берік үштік байланыс бар, сондықтан ол химиялық тұрғыдан өте тұрақты.',
+        atoms: [
+          { el: 'N', pos: [-0.7, 0, 0] },
+          { el: 'N', pos: [0.7, 0, 0] }
+        ],
+        bonds: [[0, 1, 3]]
+      },
+      BF3: {
+        formula: 'BF₃', name: 'Бор трифториді', geometry: 'Жазық үшбұрышты', angle: '120°',
+        bondsText: 'Дара ковалентті (B–F)',
+        desc: 'Бор атомының айналасындағы үш фтор атомы бір жазықтықта 120° бұрышпен симметриялы орналасады.',
+        atoms: [
+          { el: 'B', pos: [0, 0, 0] },
+          { el: 'F', pos: [0, 1.35, 0] },
+          { el: 'F', pos: [1.17, -0.68, 0] },
+          { el: 'F', pos: [-1.17, -0.68, 0] }
+        ],
+        bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1]]
+      },
+      C2H4: {
+        formula: 'C₂H₄', name: 'Этен (Этилен)', geometry: 'Жазық үшбұрышты', angle: '120°',
+        bondsText: 'Қос C=C және дара C–H',
+        desc: 'Барлық 6 атом бір жазықтықта орналасқан. Көміртек атомдары арасында қос байланыс (C=C) бар.',
+        atoms: [
+          { el: 'C', pos: [-0.7, 0, 0] },
+          { el: 'C', pos: [0.7, 0, 0] },
+          { el: 'H', pos: [-1.35, 0.95, 0] },
+          { el: 'H', pos: [-1.35, -0.95, 0] },
+          { el: 'H', pos: [1.35, 0.95, 0] },
+          { el: 'H', pos: [1.35, -0.95, 0] }
+        ],
+        bonds: [[0, 1, 2], [0, 2, 1], [0, 3, 1], [1, 4, 1], [1, 5, 1]]
+      },
+      C2H6: {
+        formula: 'C₂H₆', name: 'Этан', geometry: 'Тетраэдрлік', angle: '109.5°',
+        bondsText: 'Дара C–C және C–H',
+        desc: 'Екі көміртек атомы дара байланыспен қосылған және олардың әрқайсысы тетраэдрлік геометрияға ие.',
+        atoms: [
+          { el: 'C', pos: [-0.85, 0, 0] },
+          { el: 'C', pos: [0.85, 0, 0] },
+          { el: 'H', pos: [-1.3, 0.95, 0] },
+          { el: 'H', pos: [-1.3, -0.48, 0.82] },
+          { el: 'H', pos: [-1.3, -0.48, -0.82] },
+          { el: 'H', pos: [1.3, -0.95, 0] },
+          { el: 'H', pos: [1.3, 0.48, -0.82] },
+          { el: 'H', pos: [1.3, 0.48, 0.82] }
+        ],
+        bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1], [0, 4, 1], [1, 5, 1], [1, 6, 1], [1, 7, 1]]
+      }
+    };
+
+    const THEORY_STATIONS = [
+      {
+        id: 1, title: 'Атом және молекула', mol: 'O2',
+        content: 'Атом — химиялық элементтің қасиетін сақтайтын ең кіші бөлшек. Молекула — екі немесе одан да көп атомдардың химиялық байланыстар арқылы бірігуінен түзілетін тұрақты бөлшек.',
+        example: 'Оттек молекуласы (O₂) екі оттек атомының бірігуінен түзіледі және тыныс алуға қажет.',
+        quiz: { q: 'Молекула неден түзіледі?', opts: ['Тек нейтрондардан', 'Химиялық байланысқан атомдардан', 'Тек протондардан', 'Жарық фотондарынан'], ans: 1 }
+      },
+      {
+        id: 2, title: 'Химиялық байланыс', mol: 'N2',
+        content: 'Химиялық байланыс — атомдарды молекулада немесе кристалда бірге ұстап тұратын электрлік тартылыс күші. Негізгі түрлері: ковалентті, иондық және металдық байланыстар.',
+        example: 'Азот молекуласындағы (N₂) үштік байланыс өте берік болғандықтан, ауадағы азот оңай реакцияға түспейді.',
+        quiz: { q: 'N₂ молекуласында қандай байланыс түрі бар?', opts: ['Дара', 'Қос', 'Үштік ковалентті', 'Иондық'], ans: 2 }
+      },
+      {
+        id: 3, title: 'Ковалентті байланыс', mol: 'CO2',
+        content: 'Ковалентті байланыс атомдардың ортақ электрон жұптарын түзуі арқылы пайда болады. Ортақ электрон жұптарының санына қарай дара, қос және үштік байланыстар болады.',
+        example: 'CO₂ молекуласында көміртек пен әр оттек атомының арасында қос ковалентті байланыс (O=C=O) түзіледі.',
+        quiz: { q: 'Ковалентті байланыс қалай түзіледі?', opts: ['Ортақ электрон жұптарын түзу арқылы', 'Ядролардың бірігуінен', 'Протон алмасу арқылы', 'Тек металдар арасында'], ans: 0 }
+      },
+      {
+        id: 4, title: 'Молекулалардың кеңістіктік құрылысы', mol: 'CH4',
+        content: 'Молекулалар жазық емес, олар үш өлшемді (3D) кеңістікте белгілі бір пішінге ие. Бұл пішін заттың физикалық, химиялық және биологиялық қасиеттерін анықтайды.',
+        example: 'Метан (CH₄) жазық шаршы емес, үш өлшемді тетраэдр пішінді молекула.',
+        quiz: { q: 'Метан (CH₄) молекуласының кеңістіктік пішіні қандай?', opts: ['Сызықтық', 'Жазық шаршы', 'Тетраэдрлік', 'Үшбұрыш'], ans: 2 }
+      },
+      {
+        id: 5, title: 'VSEPR теориясы', mol: 'NH3',
+        content: 'VSEPR (валенттік қабаттағы электрон жұптарының тебілуі) теориясы бойынша, орталық атом айналасындағы электрон жұптары бір-бірінен барынша алыс орналасуға тырысады.',
+        example: 'Аммиакта (NH₃) азоттың бір бөлінбеген электрон жұбы үш N–H байланысын төмен итереді.',
+        quiz: { q: 'VSEPR теориясы нені түсіндіреді?', opts: ['Атом массасын', 'Молекулалардың геометриялық пішінін', 'Температураны', 'Ерігіштікті'], ans: 1 }
+      },
+      {
+        id: 6, title: 'Молекулалық геометрия', mol: 'BF3',
+        content: 'Орталық атом айналасындағы байланысқан атомдардың саны мен бөлінбеген электрон жұптарына қарай сызықтық, бұрыштық, жазық үшбұрышты, пирамидалық және тетраэдрлік пішіндер түзіледі.',
+        example: 'Бор трифториді (BF₃) жазық үшбұрышты геометрияға ие (бұрышы 120°).',
+        quiz: { q: 'BF₃ молекуласының геометриясы қандай?', opts: ['Тетраэдрлік', 'Жазық үшбұрышты', 'Бұрыштық', 'Сызықтық'], ans: 1 }
+      },
+      {
+        id: 7, title: 'Байланыс бұрыштары', mol: 'H2O',
+        content: 'Байланыс бұрышы — бір орталық атомнан шығатын екі химиялық байланыс арасындағы бұрыш. Бөлінбеген электрон жұптары байланыс бұрышын кішірейтеді.',
+        example: 'Тетраэдрдегі стандартты бұрыш 109.5° (CH₄), NH₃-те 107°, ал H₂O-да екі бөлінбеген жұп әсерінен 104.5°.',
+        quiz: { q: 'Су (H₂O) молекуласындағы валенттік бұрыш қанша?', opts: ['180°', '120°', '109.5°', '104.5°'], ans: 3 }
+      }
+    ];
+
+    const BUILDER_LEVELS = [
+      { id: 1, key: 'H2O', label: 'H₂O (Су)', targetAtoms: { H: 2, O: 1 }, minBonds: 2, desc: '2 сутек және 1 оттек атомын дара байланыспен қосыңыз.' },
+      { id: 2, key: 'CO2', label: 'CO₂ (Көмірқышқыл газы)', targetAtoms: { C: 1, O: 2 }, minBonds: 2, desc: '1 көміртек пен 2 оттек атомын қос байланыспен (O=C=O) қосыңыз.' },
+      { id: 3, key: 'NH3', label: 'NH₃ (Аммиак)', targetAtoms: { N: 1, H: 3 }, minBonds: 3, desc: '1 азот және 3 сутек атомын дара байланыспен қосыңыз.' },
+      { id: 4, key: 'CH4', label: 'CH₄ (Метан)', targetAtoms: { C: 1, H: 4 }, minBonds: 4, desc: '1 көміртек және 4 сутек атомын дара байланыспен қосыңыз.' },
+      { id: 5, key: 'C2H6', label: 'C₂H₆ (Этан)', targetAtoms: { C: 2, H: 6 }, minBonds: 7, desc: '2 көміртек пен 6 сутек атомын дара байланыспен қосыңыз.' }
+    ];
+
+    const DETECTIVE_MISSIONS = [
+      {
+        caseCode: 'CASE #01',
+        alert: 'ДАБЫЛ! Белгісіз ғарыш газы анықталды!',
+        title: 'Миссия 1 / 5: Формуланы анықта', mol: 'H2O',
+        dialogue: 'Детектив! Кеме сыртынан оғаш бу бұлттары табылды. Сканерді қолданып, мына молекуланың химиялық формуласын шұғыл анықта!',
+        question: 'Бұл бұрыштық молекуланың химиялық формуласы қандай?',
+        tools: {
+          atoms: 'СПЕКТР: 1 Оттек (O) + 2 Сутек (H) анықталды.',
+          angle: 'БҰРЫШ ӨЛШЕГІШ: H–O–H валенттік бұрышы = 104.5°.',
+          bond: 'АНАЛИЗАТОР: 2 дара ковалентті байланыс (O–H).'
+        },
+        opts: ['CO₂', 'H₂O', 'NH₃', 'CH₄'], ans: 1,
+        explain: 'Бұл су (H₂O) молекуласы. Оттектегі бөлінбеген электрон жұптары бұрышты 104.5°-қа дейін қысады.'
+      },
+      {
+        caseCode: 'CASE #02',
+        alert: 'ДАБЫЛ! Шлюз құлпы бұғатталды!',
+        title: 'Миссия 2 / 5: Геометрияны анықта', mol: 'CH4',
+        dialogue: 'Жарайсың! Енді ғарыш шлюзін ашу үшін мына белгісіз көмірсутектің 3D геометриялық пішінін табуымыз керек.',
+        question: 'Мына молекуланың кеңістіктік геометриясы қандай?',
+        tools: {
+          atoms: 'СПЕКТР: 1 Көміртек (C) + 4 Сутек (H) анықталды.',
+          angle: 'БҰРЫШ ӨЛШЕГІШ: Барлық H–C–H бұрыштары = 109.5°.',
+          bond: 'АНАЛИЗАТОР: 4 симметриялы дара ковалентті байланыс.'
+        },
+        opts: ['Сызықтық', 'Бұрыштық', 'Тетраэдрлік', 'Жазық үшбұрышты'], ans: 2,
+        explain: 'Бұл метан (CH₄) — дұрыс тетраэдрлік пішінді, валенттік бұрышы 109.5°.'
+      },
+      {
+        caseCode: 'CASE #03',
+        alert: 'ДАБЫЛ! Жалған молекула (импостер)!',
+        title: 'Миссия 3 / 5: Дұрыс емес молекуланы тап', mol: 'BF3',
+        dialogue: 'Сақ бол, детектив! Дерекқорымызға қате формула еніп кетті. Валенттілік заңын бұзған «импостерді» тап!',
+        question: 'Төмендегі тұжырымдардың қайсысы валенттілік тұрғысынан ҚАТЕ?',
+        tools: {
+          atoms: 'СПЕКТР: H(вал:1), O(вал:2), C(вал:4) стандарттары тексерілді.',
+          angle: 'БҰРЫШ ӨЛШЕГІШ: Тетраэдрде C атомы 4 байланыс түзеді.',
+          bond: 'АНАЛИЗАТОР: Тұрақты көміртекке 2 байланыс жеткіліксіз!'
+        },
+        opts: ['H–O–H (H₂O)', 'O=C=O (CO₂)', 'H–O–O–H (H₂O₂)', 'H–C–H (тек 2 байланыс)'], ans: 3,
+        explain: 'Көміртек атомы тұрақты молекулаларда 4 валентті болады, сондықтан «H–C–H» құрылымы қате.'
+      },
+      {
+        caseCode: 'CASE #04',
+        alert: 'ДАБЫЛ! Жоғары беріктік сигналы!',
+        title: 'Миссия 4 / 5: Байланыс түрін анықта', mol: 'N2',
+        dialogue: 'Бұл қорғаныш газының молекуласы өте берік. Оның атомдарын не ұстап тұрғанын анализатормен анықта!',
+        question: 'Мына екі атомды азот молекуласында қандай химиялық байланыс бар?',
+        tools: {
+          atoms: 'СПЕКТР: 2 Азот (N) атомы анықталды.',
+          angle: 'БҰРЫШ ӨЛШЕГІШ: Екі атомды сызықтық жүйе (180°).',
+          bond: 'АНАЛИЗАТОР: 3 ортақ электрон жұбы — өте берік үштік байланыс.'
+        },
+        opts: ['Дара байланыс', 'Қос байланыс', 'Үштік ковалентті байланыс', 'Иондық байланыс'], ans: 2,
+        explain: 'Азот молекуласында (N₂) өте берік үштік ковалентті байланыс (N≡N) бар.'
+      },
+      {
+        caseCode: 'CASE #05',
+        alert: 'ФИНАЛДЫҚ МИССИЯ! Бас реакторды іске қос!',
+        title: 'Миссия 5 / 5: Бұрыш бойынша тап', mol: 'CO2',
+        dialogue: 'Соңғы қадам, детектив! Реакторды тұрақтандыру үшін валенттік бұрышы 180° болатын сызықтық молекуланы таңда!',
+        question: 'Валенттік бұрышы 180° болатын сызықтық молекуланы табыңыз:',
+        tools: {
+          atoms: 'СПЕКТР: 1 Көміртек (C) + 2 Оттек (O) анықталды.',
+          angle: 'БҰРЫШ ӨЛШЕГІШ: O=C=O бұрышы дәл 180° (сызықтық).',
+          bond: 'АНАЛИЗАТОР: Екі қос ковалентті байланыс.'
+        },
+        opts: ['CO₂', 'H₂O', 'NH₃', 'BF₃'], ans: 0,
+        explain: 'Көмірқышқыл газы (CO₂) сызықтық молекула, оның байланыс бұрышы 180°.'
+      }
+    ];
+
+    /* ----------------------------------------------------------
+       2. STATE & PERSISTENCE (LOCALSTORAGE)
+    ---------------------------------------------------------- */
+    const DEFAULT_STATE = {
+      crystals: 0,
+      completedTheory: [],
+      completedBuilder: [],
+      completedDetective: []
+    };
+    let state = JSON.parse(localStorage.getItem('molecular_universe_state') || 'null') || { ...DEFAULT_STATE };
+
+    function saveState() {
+      localStorage.setItem('molecular_universe_state', JSON.stringify(state));
+      updateHUD();
+    }
+
+    function getRank(crystals) {
+      if (crystals >= 250) return 'Молекулалық сарапшы';
+      if (crystals >= 150) return 'Химик';
+      if (crystals >= 60) return 'Зерттеуші';
+      return 'Жаңадан бастаушы';
+    }
+
+    function addCrystals(amount, reason) {
+      state.crystals += amount;
+      saveState();
+      showToast(`+${amount} ғарыш кристалы 💎`, reason, 'success');
+    }
+
+    function updateHUD() {
+      const rank = getRank(state.crystals);
+      document.getElementById('nav-crystals').textContent = state.crystals;
+      document.getElementById('nav-rank').textContent = rank;
+      document.getElementById('prof-crystals').textContent = state.crystals;
+      document.getElementById('prof-rank').textContent = rank;
+      document.getElementById('prof-theory').textContent = `${state.completedTheory.length}/7`;
+      document.getElementById('prof-builder').textContent = `${state.completedBuilder.length}/5`;
+      document.getElementById('prof-detective').textContent = `${state.completedDetective.length}/5`;
+
+      let nextTarget = 60, nextName = 'Зерттеуші';
+      if (state.crystals >= 250) { nextTarget = 250; nextName = 'Максимум дәреже!'; }
+      else if (state.crystals >= 150) { nextTarget = 250; nextName = 'Молекулалық сарапшы'; }
+      else if (state.crystals >= 60) { nextTarget = 150; nextName = 'Химик'; }
+      const pct = Math.min(100, Math.round((state.crystals / nextTarget) * 100));
+      document.getElementById('prof-rank-bar').style.width = `${pct}%`;
+      document.getElementById('prof-next-rank-text').textContent = `${state.crystals}/${nextTarget} (${nextName})`;
+
+      // Achievements
+      const badges = [
+        { icon: '🌌', title: 'Алғашқы қадам', unlocked: state.crystals >= 10 },
+        { icon: '📚', title: 'Теория білгірі', unlocked: state.completedTheory.length >= 3 },
+        { icon: '⚛️', title: 'Құрастырушы', unlocked: state.completedBuilder.length >= 2 },
+        { icon: '🔍', title: 'Детектив', unlocked: state.completedDetective.length >= 2 },
+        { icon: '💎', title: 'Кристалл жинаушы', unlocked: state.crystals >= 100 },
+        { icon: '🏆', title: 'Әлем сарапшысы', unlocked: state.crystals >= 250 }
+      ];
+      document.getElementById('prof-achievements').innerHTML = badges.map(b => `
+        <div class="p-3 rounded-xl border ${b.unlocked ? 'bg-cyan-500/15 border-cyan-400/40 text-white' : 'bg-white/5 border-white/10 text-slate-500 opacity-60'} text-center">
+          <div class="text-2xl mb-1">${b.icon}</div>
+          <div class="text-xs font-semibold">${b.title}</div>
+        </div>
+      `).join('');
+    }
+
+    function showToast(title, msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const border = type === 'success' ? 'border-teal-400/60' : type === 'error' ? 'border-red-400/60' : 'border-cyan-400/60';
+      el.className = `glass ${border} rounded-2xl p-4 shadow-xl text-sm transform translate-y-4 opacity-0 transition-all duration-300`;
+      el.innerHTML = `<div class="font-bold text-white">${title}</div><div class="text-slate-300 text-xs mt-0.5">${msg}</div>`;
+      box.appendChild(el);
+      requestAnimationFrame(() => { el.classList.remove('translate-y-4', 'opacity-0'); });
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 350);
+      }, 3600);
+    }
+
+    /* ----------------------------------------------------------
+       3. STARFIELD CANVAS WITH PARALLAX
+    ---------------------------------------------------------- */
+    (function initStarfield() {
+      const canvas = document.getElementById('starfield-canvas');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      let mx = 0, my = 0;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        stars = Array.from({ length: Math.min(260, Math.floor((canvas.width * canvas.height) / 5500)) }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.8 + 0.3,
+          a: Math.random(),
+          da: (Math.random() - 0.5) * 0.02,
+          depth: Math.random() * 0.6 + 0.2
+        }));
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', e => {
+        mx = (e.clientX / window.innerWidth - 0.5) * 28;
+        my = (e.clientY / window.innerHeight - 0.5) * 28;
+      });
+      resize();
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const s of stars) {
+          s.a += s.da;
+          if (s.a > 1 || s.a < 0.15) s.da *= -1;
+          ctx.beginPath();
+          ctx.arc(s.x - mx * s.depth, s.y - my * s.depth, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(210, 240, 255, ${s.a})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+
+    /* ----------------------------------------------------------
+       4. NAVIGATION & WARP JUMP
+    ---------------------------------------------------------- */
+    function navigateTo(sectionId) {
+      document.querySelectorAll('.app-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(`section-${sectionId}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        btn.classList.remove('text-cyan-300', 'bg-cyan-500/10');
+        btn.classList.add('text-slate-300');
+      });
+      const activeBtn = document.querySelector(`[data-nav="${sectionId}"]`);
+      if (activeBtn) {
+        activeBtn.classList.add('text-cyan-300', 'bg-cyan-500/10');
+        activeBtn.classList.remove('text-slate-300');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Trigger resize on Three.js viewers when shown
+      setTimeout(() => {
+        if (sectionId === 'gallery' && galleryViewer) galleryViewer.resize();
+        if (sectionId === 'theory' && theoryViewer) theoryViewer.resize();
+        if (sectionId === 'games' && detectiveViewer) detectiveViewer.resize();
+      }, 60);
+    }
+
+    function startJourney() {
+      const warp = document.getElementById('warp-overlay');
+      warp.classList.add('active');
+      setTimeout(() => {
+        warp.classList.remove('active');
+        document.getElementById('universe-map').scrollIntoView({ behavior: 'smooth' });
+      }, 850);
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function openProfileModal() {
+      updateHUD();
+      const m = document.getElementById('profile-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeProfileModal() {
+      const m = document.getElementById('profile-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function requestResetProgress() {
+      state = { ...DEFAULT_STATE };
+      saveState();
+      renderTheoryStations();
+      renderBuilderLevels();
+      showToast('Прогресс нөлденді', 'Барлық кристалдар мен деңгейлер қайта басталды.', 'info');
+      closeProfileModal();
+    }
+
+    function copyLabUrl(url, label = 'Зертхана') {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(`${label} сілтемесі көшірілді!`, url, 'success');
+    }
+
+    /* ----------------------------------------------------------
+       5. THREE.JS REUSABLE MOLECULE VIEWER
+    ---------------------------------------------------------- */
+    class MoleculeViewer {
+      constructor(containerId, opts = {}) {
+        this.container = document.getElementById(containerId);
+        this.opts = opts;
+        this.scene = new THREE.Scene();
+        const w = this.container.clientWidth || 400;
+        const h = this.container.clientHeight || 320;
+        this.camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+        this.camera.position.set(0, 0.4, opts.cameraZ || 4.8);
+
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        this.renderer.setSize(w, h);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.container.innerHTML = '';
+        this.container.appendChild(this.renderer.domElement);
+
+        this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
+        this.controls.enableDamping = true;
+        this.controls.enablePan = false;
+        this.controls.autoRotate = opts.autoRotate !== false;
+        this.controls.autoRotateSpeed = opts.autoRotateSpeed || 1.4;
+
+        // Lighting
+        const amb = new THREE.AmbientLight(0xffffff, 0.65);
+        this.scene.add(amb);
+        const dir1 = new THREE.DirectionalLight(0x00f2fe, 0.85);
+        dir1.position.set(5, 6, 5);
+        this.scene.add(dir1);
+        const dir2 = new THREE.DirectionalLight(0xa855f7, 0.65);
+        dir2.position.set(-5, -4, -3);
+        this.scene.add(dir2);
+
+        this.molGroup = new THREE.Group();
+        this.scene.add(this.molGroup);
+
+        this.animate = this.animate.bind(this);
+        this.animate();
+
+        window.addEventListener('resize', () => this.resize());
+      }
+
+      resize() {
+        const w = this.container.clientWidth;
+        const h = this.container.clientHeight;
+        if (!w || !h) return;
+        this.camera.aspect = w / h;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(w, h);
+      }
+
+      clear() {
+        while (this.molGroup.children.length > 0) {
+          const obj = this.molGroup.children[0];
+          if (obj.geometry) obj.geometry.dispose();
+          this.molGroup.remove(obj);
+        }
+      }
+
+      loadMolecule(molData, style = 'ball-and-stick') {
+        this.clear();
+        const isSF = style === 'space-filling';
+
+        // Atoms
+        molData.atoms.forEach(a => {
+          const radius = (isSF ? ATOM_RADII_SF[a.el] : ATOM_RADII_BS[a.el]) || 0.36;
+          const geo = new THREE.SphereGeometry(radius, 32, 32);
+          const mat = new THREE.MeshStandardMaterial({
+            color: CPK_COLORS[a.el] || 0x38bdf8,
+            roughness: 0.22,
+            metalness: 0.25,
+            emissive: CPK_COLORS[a.el] || 0x38bdf8,
+            emissiveIntensity: 0.08
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(a.pos[0], a.pos[1], a.pos[2]);
+          this.molGroup.add(mesh);
+        });
+
+        // Bonds (single, double, triple)
+        if (!isSF) {
+          molData.bonds.forEach(([i, j, order = 1]) => {
+            const p1 = new THREE.Vector3(...molData.atoms[i].pos);
+            const p2 = new THREE.Vector3(...molData.atoms[j].pos);
+            const dir = new THREE.Vector3().subVectors(p2, p1);
+            const len = dir.length();
+            if (len < 0.01) return;
+
+            const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+            const up = new THREE.Vector3(0, 1, 0);
+            const quat = new THREE.Quaternion().setFromUnitVectors(up, dir.clone().normalize());
+
+            // Perpendicular vector for parallel cylinders
+            let perp = new THREE.Vector3(0, 0, 1).cross(dir);
+            if (perp.length() < 0.01) perp = new THREE.Vector3(1, 0, 0).cross(dir);
+            perp.normalize();
+
+            const offsets = order === 1 ? [0] : order === 2 ? [-0.09, 0.09] : [-0.14, 0, 0.14];
+            offsets.forEach(off => {
+              const cylGeo = new THREE.CylinderGeometry(0.055, 0.055, len, 16);
+              const cylMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3, metalness: 0.4 });
+              const cyl = new THREE.Mesh(cylGeo, cylMat);
+              cyl.position.copy(mid).add(perp.clone().multiplyScalar(off));
+              cyl.quaternion.copy(quat);
+              this.molGroup.add(cyl);
+            });
+          });
+        }
+      }
+
+      animate() {
+        requestAnimationFrame(this.animate);
+        this.controls.update();
+        this.renderer.render(this.scene, this.camera);
+      }
+    }
+
+    let heroViewer, galleryViewer, theoryViewer, detectiveViewer, builderPreviewViewer;
+    let currentGalleryKey = 'H2O';
+    let currentRenderStyle = 'ball-and-stick';
+
+    /* ----------------------------------------------------------
+       3. STARFIELD CANVAS WITH PARALLAX
+    ---------------------------------------------------------- */
+    (function initStarfield() {
+      const canvas = document.getElementById('starfield-canvas');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      let mx = 0, my = 0;
+      const starPalette = [
+        '224, 242, 254', // icy cyan-white
+        '254, 240, 138', // warm starlight gold
+        '233, 213, 255', // soft violet star
+        '255, 255, 255'  // pure white
+      ];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const count = Math.min(520, Math.floor((canvas.width * canvas.height) / 2800));
+        stars = Array.from({ length: count }, (_, idx) => {
+          const isBright = idx % 14 === 0;
+          return {
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: isBright ? Math.random() * 1.9 + 1.3 : Math.random() * 1.4 + 0.35,
+            a: Math.random() * 0.75 + 0.2,
+            da: (Math.random() - 0.5) * 0.025,
+            depth: Math.random() * 0.85 + 0.15,
+            color: starPalette[idx % starPalette.length],
+            cross: isBright
+          };
+        });
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', e => {
+        mx = (e.clientX / window.innerWidth - 0.5) * 36;
+        my = (e.clientY / window.innerHeight - 0.5) * 36;
+      });
+      resize();
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const s of stars) {
+          s.a += s.da;
+          if (s.a > 1 || s.a < 0.15) s.da *= -1;
+          const sx = s.x - mx * s.depth;
+          const sy = s.y - my * s.depth;
+
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${s.color}, ${s.a})`;
+          ctx.fill();
+
+          if (s.cross && s.a > 0.55) {
+            ctx.strokeStyle = `rgba(${s.color}, ${s.a * 0.55})`;
+            ctx.lineWidth = 0.8;
+            const len = s.r * 3.2;
+            ctx.beginPath();
+            ctx.moveTo(sx - len, sy);
+            ctx.lineTo(sx + len, sy);
+            ctx.moveTo(sx, sy - len);
+            ctx.lineTo(sx, sy + len);
+            ctx.stroke();
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+
+    /* ----------------------------------------------------------
+       4. NAVIGATION & WARP JUMP
+    ---------------------------------------------------------- */
+    function initGallery() {
+      const sel = document.getElementById('gallery-selector');
+      sel.innerHTML = Object.keys(MOLECULES).map(k => `
+        <button data-mol="${k}" onclick="selectGalleryMolecule('${k}')"
+          class="mol-tab glass rounded-xl py-2.5 px-2 text-center border border-white/10 hover:border-cyan-400 transition">
+          <div class="font-orbitron font-bold text-sm text-white">${MOLECULES[k].formula}</div>
+          <div class="text-[10px] text-slate-400 truncate">${MOLECULES[k].name}</div>
+        </button>
+      `).join('');
+
+      galleryViewer = new MoleculeViewer('gallery-3d-container', { cameraZ: 4.5 });
+      selectGalleryMolecule('H2O');
+    }
+
+    function selectGalleryMolecule(key) {
+      currentGalleryKey = key;
+      const m = MOLECULES[key];
+      document.getElementById('mol-formula').textContent = m.formula;
+      document.getElementById('mol-name').textContent = m.name;
+      document.getElementById('mol-badge').textContent = m.geometry;
+      document.getElementById('mol-geometry').textContent = m.geometry;
+      document.getElementById('mol-angle').textContent = m.angle;
+      document.getElementById('mol-bonds').textContent = m.bondsText;
+      document.getElementById('mol-desc').textContent = m.desc;
+
+      document.querySelectorAll('.mol-tab').forEach(btn => {
+        btn.classList.remove('border-cyan-400', 'bg-cyan-500/20');
+      });
+      const active = document.querySelector(`.mol-tab[data-mol="${key}"]`);
+      if (active) active.classList.add('border-cyan-400', 'bg-cyan-500/20');
+
+      galleryViewer.loadMolecule(m, currentRenderStyle);
+    }
+
+    function setRenderStyle(style) {
+      currentRenderStyle = style;
+      const bs = document.getElementById('btn-style-bs');
+      const sf = document.getElementById('btn-style-sf');
+      if (style === 'ball-and-stick') {
+        bs.className = 'px-4 py-2 rounded-lg text-sm font-medium bg-cyan-500 text-slate-950 transition';
+        sf.className = 'px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white transition';
+      } else {
+        sf.className = 'px-4 py-2 rounded-lg text-sm font-medium bg-cyan-500 text-slate-950 transition';
+        bs.className = 'px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white transition';
+      }
+      galleryViewer.loadMolecule(MOLECULES[currentGalleryKey], currentRenderStyle);
+    }
+
+    function resetGalleryCamera() {
+      galleryViewer.camera.position.set(0, 0.4, 4.5);
+      galleryViewer.controls.reset();
+    }
+
+    /* ----------------------------------------------------------
+       7. THEORY (БІЛІМ ГАЛАКТИКАСЫ)
+    ---------------------------------------------------------- */
+    let activeStationId = 1;
+
+    function renderTheoryStations() {
+      const grid = document.getElementById('theory-stations-grid');
+      grid.innerHTML = THEORY_STATIONS.map(st => {
+        const done = state.completedTheory.includes(st.id);
+        const active = st.id === activeStationId;
+        return `
+          <button onclick="openTheoryStation(${st.id})"
+            class="station-node glass rounded-2xl p-4 text-left border ${active ? 'border-cyan-400 bg-cyan-500/15' : 'border-white/10'} ${done ? 'completed' : ''} hover:border-cyan-400/70 transition">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-orbitron text-cyan-300">СТАНЦИЯ ${st.id}</span>
+              <span class="text-sm">${done ? '✅' : '🛸'}</span>
+            </div>
+            <div class="font-semibold text-sm text-white leading-snug">${st.title}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openTheoryStation(id) {
+      activeStationId = id;
+      const st = THEORY_STATIONS.find(x => x.id === id);
+      const done = state.completedTheory.includes(id);
+
+      document.getElementById('th-number').textContent = `СТАНЦИЯ ${st.id}`;
+      document.getElementById('th-status').textContent = done ? '✓ Аяқталған' : 'Өтілмеген';
+      document.getElementById('th-status').className = done
+        ? 'text-xs px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 border border-teal-400/40'
+        : 'text-xs px-3 py-1 rounded-full bg-white/10 text-slate-300';
+      document.getElementById('th-title').textContent = st.title;
+      document.getElementById('th-content').textContent = st.content;
+      document.getElementById('th-example').textContent = st.example;
+      document.getElementById('th-mol-label').textContent = st.mol;
+
+      document.getElementById('th-quiz-q').textContent = st.quiz.q;
+      const fb = document.getElementById('th-quiz-feedback');
+      fb.classList.add('hidden');
+      document.getElementById('th-quiz-options').innerHTML = st.quiz.opts.map((opt, idx) => `
+        <button onclick="checkTheoryQuiz(${st.id}, ${idx})" class="text-left p-3 rounded-xl bg-white/5 hover:bg-purple-500/20 border border-white/15 hover:border-purple-400/50 text-sm transition">${opt}</button>
+      `).join('');
+
+      if (!theoryViewer) theoryViewer = new MoleculeViewer('theory-3d-container', { cameraZ: 4.3 });
+      theoryViewer.loadMolecule(MOLECULES[st.mol], 'ball-and-stick');
+      renderTheoryStations();
+    }
+
+    function checkTheoryQuiz(stId, idx) {
+      const st = THEORY_STATIONS.find(x => x.id === stId);
+      const fb = document.getElementById('th-quiz-feedback');
+      fb.classList.remove('hidden');
+      if (idx === st.quiz.ans) {
+        fb.className = 'mt-3 text-sm p-3 rounded-xl bg-teal-500/20 border border-teal-400/40 text-teal-200';
+        fb.textContent = 'Дұрыс жауап! Сіз бұл станцияны сәтті аяқтадыңыз!';
+        if (!state.completedTheory.includes(stId)) {
+          state.completedTheory.push(stId);
+          addCrystals(20, `Теория станция ${stId} аяқталды!`);
+          renderTheoryStations();
+          document.getElementById('th-status').textContent = '✓ Аяқталған';
+        }
+      } else {
+        fb.className = 'mt-3 text-sm p-3 rounded-xl bg-red-500/20 border border-red-400/40 text-red-200';
+        fb.textContent = 'Қате жауап. Теорияны қайта оқып, басқа нұсқаны таңдап көріңіз.';
+      }
+    }
+
+    /* ----------------------------------------------------------
+       8. GAMES: SWITCHER + BUILDER + DETECTIVE
+    ---------------------------------------------------------- */
+    function openGameTab(tab) {
+      navigateTo('games');
+      const bPanel = document.getElementById('game-panel-builder');
+      const dPanel = document.getElementById('game-panel-detective');
+      const bTab = document.getElementById('game-tab-builder');
+      const dTab = document.getElementById('game-tab-detective');
+
+      if (tab === 'builder') {
+        bPanel.classList.remove('hidden');
+        dPanel.classList.add('hidden');
+        bTab.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-cyan-500 text-slate-950 transition';
+        dTab.className = 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white transition';
+      } else {
+        dPanel.classList.remove('hidden');
+        bPanel.classList.add('hidden');
+        dTab.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-purple-500 text-white transition';
+        bTab.className = 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:text-white transition';
+        setTimeout(() => {
+          if (!detectiveViewer) detectiveViewer = new MoleculeViewer('detective-3d-container', { cameraZ: 4.3 });
+          loadDetectiveMission(currentMissionIdx);
+        }, 50);
+      }
+    }
+
+    /* ----- BUILDER LOGIC ----- */
+    let bLevelIdx = 0;
+    let bAtoms = [];
+    let bBonds = [];
+    let bHistory = [];
+    let bSelectedAtomId = null;
+    let bBondMode = false;
+    let bNextId = 1;
+    let bDragging = null;
+
+    function pushBuilderHistory() {
+      bHistory.push(JSON.stringify({ bAtoms, bBonds }));
+      if (bHistory.length > 20) bHistory.shift();
+    }
+
+    function renderBuilderLevels() {
+      const bar = document.getElementById('builder-levels-bar');
+      bar.innerHTML = BUILDER_LEVELS.map((lv, i) => {
+        const done = state.completedBuilder.includes(lv.key);
+        const active = i === bLevelIdx;
+        return `
+          <button onclick="selectBuilderLevel(${i})"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${active ? 'bg-cyan-500 text-slate-950 border-cyan-300' : done ? 'bg-teal-500/20 text-teal-200 border-teal-400/40' : 'bg-white/5 text-slate-300 border-white/15 hover:border-cyan-400/50'}">
+            ${done ? '✓ ' : ''}${lv.id}. ${lv.key}
+          </button>
+        `;
+      }).join('');
+      const lv = BUILDER_LEVELS[bLevelIdx];
+      document.getElementById('builder-target-info').textContent = `Деңгей ${lv.id}: ${lv.label} — ${lv.desc}`;
+    }
+
+    function selectBuilderLevel(i) {
+      bLevelIdx = i;
+      builderClear();
+      renderBuilderLevels();
+    }
+
+    function builderAddAtom(el) {
+      pushBuilderHistory();
+      const x = 180 + Math.random() * 340;
+      const y = 90 + Math.random() * 200;
+      bAtoms.push({ id: bNextId++, el, x, y });
+      renderBuilderSVG();
+    }
+
+    function builderToggleBondMode() {
+      bBondMode = !bBondMode;
+      bSelectedAtomId = null;
+      const btn = document.getElementById('btn-mode-bond');
+      btn.textContent = bBondMode ? '🔗 Байланыс режимі: ҚОСУЛЫ' : '🔗 Байланыс режимі: ӨШІРУЛІ';
+      btn.className = bBondMode
+        ? 'w-full py-2 px-3 rounded-xl text-xs font-bold border border-cyan-300 bg-cyan-500 text-slate-950 transition'
+        : 'w-full py-2 px-3 rounded-xl text-xs font-semibold border border-cyan-400/40 bg-cyan-500/15 text-cyan-200 hover:bg-cyan-500/25 transition';
+      renderBuilderSVG();
+    }
+
+    function builderUndo() {
+      if (!bHistory.length) return;
+      const prev = JSON.parse(bHistory.pop());
+      bAtoms = prev.bAtoms;
+      bBonds = prev.bBonds;
+      bSelectedAtomId = null;
+      renderBuilderSVG();
+    }
+
+    function builderDeleteSelected() {
+      if (!bSelectedAtomId) return;
+      pushBuilderHistory();
+      bAtoms = bAtoms.filter(a => a.id !== bSelectedAtomId);
+      bBonds = bBonds.filter(b => b.a !== bSelectedAtomId && b.b !== bSelectedAtomId);
+      bSelectedAtomId = null;
+      renderBuilderSVG();
+    }
+
+    function builderClear() {
+      bAtoms = [];
+      bBonds = [];
+      bHistory = [];
+      bSelectedAtomId = null;
+      document.getElementById('builder-feedback').textContent = '';
+      renderBuilderSVG();
+    }
+
+    function handleAtomClick(id) {
+      if (bBondMode) {
+        if (bSelectedAtomId === null) {
+          bSelectedAtomId = id;
+        } else if (bSelectedAtomId === id) {
+          bSelectedAtomId = null;
+        } else {
+          pushBuilderHistory();
+          const existing = bBonds.find(b => (b.a === bSelectedAtomId && b.b === id) || (b.a === id && b.b === bSelectedAtomId));
+          if (existing) {
+            existing.order = existing.order >= 3 ? 1 : existing.order + 1;
+          } else {
+            bBonds.push({ a: bSelectedAtomId, b: id, order: 1 });
+          }
+          bSelectedAtomId = null;
+        }
+      } else {
+        bSelectedAtomId = bSelectedAtomId === id ? null : id;
+      }
+      renderBuilderSVG();
+    }
+
+    function renderBuilderSVG() {
+      const bLayer = document.getElementById('builder-bonds-layer');
+      const aLayer = document.getElementById('builder-atoms-layer');
+
+      // Bonds
+      bLayer.innerHTML = bBonds.map(b => {
+        const a1 = bAtoms.find(x => x.id === b.a);
+        const a2 = bAtoms.find(x => x.id === b.b);
+        if (!a1 || !a2) return '';
+        const dx = a2.x - a1.x, dy = a2.y - a1.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        const offs = b.order === 1 ? [0] : b.order === 2 ? [-5, 5] : [-8, 0, 8];
+        return offs.map(o => `<line x1="${a1.x + nx * o}" y1="${a1.y + ny * o}" x2="${a2.x + nx * o}" y2="${a2.y + ny * o}" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>`).join('');
+      }).join('');
+
+      // Atoms
+      aLayer.innerHTML = bAtoms.map(a => {
+        const sel = a.id === bSelectedAtomId ? 'selected' : '';
+        const col = CPK_HEX[a.el] || '#38bdf8';
+        const txtCol = a.el === 'H' ? '#0f172a' : '#fff';
+        return `
+          <g class="builder-atom ${sel}" transform="translate(${a.x}, ${a.y})" data-id="${a.id}" onpointerdown="startAtomDrag(event, ${a.id})" onclick="event.stopPropagation(); handleAtomClick(${a.id});">
+            <circle r="${a.el === 'H' ? 20 : 26}" fill="${col}" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+            <text text-anchor="middle" dy="5" fill="${txtCol}" font-weight="bold" font-size="${a.el === 'H' ? 13 : 15}" style="pointer-events:none; user-select:none;">${a.el}</text>
+          </g>
+        `;
+      }).join('');
+    }
+
+    function startAtomDrag(e, id) {
+      if (bBondMode) return;
+      const svg = document.getElementById('builder-svg');
+      if (!svg) return;
+      const pt = svg.createSVGPoint();
+      pt.x = e.clientX; pt.y = e.clientY;
+      const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
+      const atom = bAtoms.find(a => a.id === id);
+      if (!atom) return;
+      bDragging = { id, ox: atom.x - svgP.x, oy: atom.y - svgP.y };
+      const onMove = ev => {
+        if (!bDragging) return;
+        const p = svg.createSVGPoint();
+        p.x = ev.clientX; p.y = ev.clientY;
+        const sp = p.matrixTransform(svg.getScreenCTM().inverse());
+        atom.x = Math.max(30, Math.min(670, sp.x + bDragging.ox));
+        atom.y = Math.max(30, Math.min(350, sp.y + bDragging.oy));
+        renderBuilderSVG();
+      };
+      const onUp = () => {
+        bDragging = null;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    }
+
+    function closeBuilder3DPreview() {
+      const m = document.getElementById('preview-3d-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function openBuilder3DPreview() {
+      if (bAtoms.length === 0) {
+        showToast('Бос алаң', '3D көру үшін алдымен атомдарды қосыңыз.', 'info');
+        return;
+      }
+      const m = document.getElementById('preview-3d-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+
+      const atoms3D = bAtoms.map(a => ({
+        el: a.el,
+        pos: [(a.x - 350) / 85, -(a.y - 190) / 85, 0]
+      }));
+      const idToIdx = {};
+      bAtoms.forEach((a, idx) => { idToIdx[a.id] = idx; });
+      const bonds3D = bBonds.map(b => [idToIdx[b.a], idToIdx[b.b], b.order]);
+
+      setTimeout(() => {
+        if (!builderPreviewViewer) {
+          builderPreviewViewer = new MoleculeViewer('builder-preview-3d-container', { cameraZ: 5.5 });
+        } else {
+          builderPreviewViewer.resize();
+        }
+        builderPreviewViewer.loadMolecule({ atoms: atoms3D, bonds: bonds3D }, 'ball-and-stick');
+      }, 50);
+    }
+
+    function checkBuilder() {
+      const lv = BUILDER_LEVELS[bLevelIdx];
+      const fb = document.getElementById('builder-feedback');
+      const counts = {};
+      bAtoms.forEach(a => { counts[a.el] = (counts[a.el] || 0) + 1; });
+
+      // Check atom counts
+      for (const el of Object.keys(lv.targetAtoms)) {
+        if ((counts[el] || 0) !== lv.targetAtoms[el]) {
+          fb.className = 'text-sm font-medium text-red-300';
+          fb.textContent = `Қате: ${el} атомының саны ${lv.targetAtoms[el]} болуы керек (қазір ${counts[el] || 0}).`;
+          return;
+        }
+      }
+      if (Object.keys(counts).some(el => !lv.targetAtoms[el])) {
+        fb.className = 'text-sm font-medium text-red-300';
+        fb.textContent = 'Қате: Артық атом қосылған! Тек қажетті атомдарды қалдырыңыз.';
+        return;
+      }
+      if (bBonds.length < lv.minBonds) {
+        fb.className = 'text-sm font-medium text-amber-300';
+        fb.textContent = `Қате: Байланыс саны жеткіліксіз (кемінде ${lv.minBonds} байланыс қажет).`;
+        return;
+      }
+
+      fb.className = 'text-sm font-bold text-teal-300';
+      fb.textContent = `🎉 Керемет! Сіз ${lv.label} молекуласын дұрыс құрастырдыңыз!`;
+      if (!state.completedBuilder.includes(lv.key)) {
+        state.completedBuilder.push(lv.key);
+        addCrystals(30, `${lv.key} молекуласы құрастырылды!`);
+        renderBuilderLevels();
+      }
+    }
+
+    /* ----- DETECTIVE COMIC/SCI-FI GAME LOGIC ----- */
+    let currentMissionIdx = 0;
+    let detShields = 3;
+    let detCombo = 1;
+    let detScore = 0;
+    let detEnergy = 100;
+    let detTypingTimer = null;
+
+    function typeDialogue(text) {
+      const el = document.getElementById('det-dialogue');
+      if (detTypingTimer) clearInterval(detTypingTimer);
+      el.textContent = '';
+      let i = 0;
+      detTypingTimer = setInterval(() => {
+        el.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length) clearInterval(detTypingTimer);
+      }, 18);
+    }
+
+    function updateDetectiveHUD() {
+      document.getElementById('det-shields').textContent = detShields > 0 ? '🛡️'.repeat(detShields) : '💔';
+      document.getElementById('det-combo').textContent = `x${detCombo}`;
+      document.getElementById('det-score').textContent = detScore;
+      document.getElementById('det-energy-bar').style.width = `${detEnergy}%`;
+      document.getElementById('det-energy-val').textContent = `${detEnergy}%`;
+    }
+
+    function useDetectiveTool(toolKey) {
+      const m = DETECTIVE_MISSIONS[currentMissionIdx];
+      const readout = document.getElementById('det-scanner-readout');
+      if (detEnergy < 20) {
+        showToast('Қуат жеткіліксіз!', 'Сканер қуаты таусылды. Шешім қабылдаңыз.', 'error');
+        return;
+      }
+      detEnergy = Math.max(0, detEnergy - 20);
+      updateDetectiveHUD();
+      readout.classList.remove('hidden');
+      readout.textContent = m.tools[toolKey];
+      showToast('Сканер іске қосылды', 'Жаңа дерек анықталды!', 'info');
+    }
+
+    function restartDetectiveGame() {
+      detShields = 3;
+      detCombo = 1;
+      detScore = 0;
+      detEnergy = 100;
+      currentMissionIdx = 0;
+      document.getElementById('det-active-view').classList.remove('hidden');
+      document.getElementById('det-result-view').classList.add('hidden');
+      loadDetectiveMission(0);
+    }
+
+    function loadDetectiveMission(idx) {
+      currentMissionIdx = idx;
+      detEnergy = 100;
+      updateDetectiveHUD();
+
+      const m = DETECTIVE_MISSIONS[idx];
+      document.getElementById('det-case-badge').textContent = m.caseCode;
+      document.getElementById('det-alert-text').textContent = m.alert;
+      document.getElementById('det-mission-title').textContent = m.title;
+      document.getElementById('det-question').textContent = m.question;
+      document.getElementById('det-feedback').classList.add('hidden');
+      document.getElementById('det-next-btn').classList.add('hidden');
+      document.getElementById('det-scanner-readout').classList.add('hidden');
+      typeDialogue(m.dialogue);
+
+      document.getElementById('det-progress-dots').innerHTML = DETECTIVE_MISSIONS.map((_, i) => {
+        const done = state.completedDetective.includes(i);
+        return `<span class="h-2.5 flex-1 rounded-full ${i === idx ? 'bg-cyan-400 shadow-[0_0_10px_#00f2fe]' : done ? 'bg-teal-400' : 'bg-white/15'} transition-all"></span>`;
+      }).join('');
+
+      document.getElementById('det-options').innerHTML = m.opts.map((opt, i) => `
+        <button onclick="checkDetectiveAnswer(${i})" class="det-option-btn p-3.5 rounded-xl glass border border-white/20 text-sm font-semibold text-white text-left flex items-center gap-2.5">
+          <span class="w-6 h-6 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-orbitron text-xs flex items-center justify-center">${['A','B','C','D'][i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+
+      if (detectiveViewer) detectiveViewer.loadMolecule(MOLECULES[m.mol], 'ball-and-stick');
+    }
+
+    function checkDetectiveAnswer(choice) {
+      const m = DETECTIVE_MISSIONS[currentMissionIdx];
+      const fb = document.getElementById('det-feedback');
+      const shell = document.getElementById('det-game-shell');
+      fb.classList.remove('hidden');
+
+      if (choice === m.ans) {
+        const pts = 100 * detCombo;
+        detScore += pts;
+        detCombo++;
+        updateDetectiveHUD();
+        document.querySelectorAll('.det-option-btn').forEach(b => b.disabled = true);
+
+        fb.className = 'p-4 rounded-2xl text-sm bg-teal-500/20 border border-teal-400/50 text-teal-200';
+        fb.innerHTML = `<strong>✅ ДҰРЫС! (+${pts} ұпай)</strong> ${m.explain}`;
+        if (!state.completedDetective.includes(currentMissionIdx)) {
+          state.completedDetective.push(currentMissionIdx);
+          addCrystals(25, `${m.caseCode} сәтті шешілді!`);
+        }
+        const nextBtn = document.getElementById('det-next-btn');
+        nextBtn.textContent = currentMissionIdx === DETECTIVE_MISSIONS.length - 1 ? 'Нәтижені көру 🏆' : 'Келесі миссия →';
+        nextBtn.classList.remove('hidden');
+      } else {
+        detShields--;
+        detCombo = 1;
+        updateDetectiveHUD();
+
+        // Screen shake effect
+        shell.classList.remove('shake-hit');
+        void shell.offsetWidth;
+        shell.classList.add('shake-hit');
+        setTimeout(() => shell.classList.remove('shake-hit'), 500);
+
+        fb.className = 'p-4 rounded-2xl text-sm bg-red-500/20 border border-red-400/50 text-red-200';
+        fb.innerHTML = `<strong>❌ ҚАТЕ! (-1 Қалқан)</strong> Сканер құралдарын қолданып, қайта байқап көріңіз!`;
+
+        if (detShields <= 0) {
+          setTimeout(() => showDetectiveResult(false), 750);
+        }
+      }
+    }
+
+    function detectiveNext() {
+      if (currentMissionIdx >= DETECTIVE_MISSIONS.length - 1) {
+        showDetectiveResult(true);
+      } else {
+        loadDetectiveMission(currentMissionIdx + 1);
+      }
+    }
+
+    function showDetectiveResult(victory) {
+      document.getElementById('det-active-view').classList.add('hidden');
+      document.getElementById('det-result-view').classList.remove('hidden');
+      document.getElementById('det-result-badge').textContent = victory ? 'МИССИЯ ОРЫНДАЛДЫ!' : 'ҚАЛҚАН ӨШТІ!';
+      document.getElementById('det-result-subtitle').textContent = victory
+        ? 'Керемет, детектив! Сіз барлық 5 ғарыштық істі сәтті ашып, молекулалық галактиканы құтқардыңыз!'
+        : 'Қорғаныш қалқаныңыз таусылды. Бірақ берілмеңіз — миссияны қайта бастап көріңіз!';
+      document.getElementById('det-final-score').textContent = detScore;
+      document.getElementById('det-final-crystals').textContent = `+${state.completedDetective.length * 25} 💎`;
+      document.getElementById('det-final-rank').textContent = getRank(state.crystals);
+    }
+
+    /* ----------------------------------------------------------
+       9. INITIALIZATION ON WINDOW LOAD
+    ---------------------------------------------------------- */
+    window.addEventListener('load', () => {
+      updateHUD();
+      heroViewer = new MoleculeViewer('hero-3d-container', { cameraZ: 4.9, autoRotateSpeed: 1.0 });
+      heroViewer.loadMolecule(MOLECULES['C2H6'], 'ball-and-stick');
+      initGallery();
+      openTheoryStation(1);
+      renderBuilderLevels();
+    });
+  </script>
+</body>
+</html>
